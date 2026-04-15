@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cek Struk Pelanggan ✨</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f2f5; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+    .card { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); width: 90%; max-width: 350px; text-align: center; }
+    h2 { color: #e18b1a; margin-bottom: 10px; }
+    p { color: #666; font-size: 14px; margin-bottom: 25px; }
+    input { width: 100%; padding: 15px; margin-bottom: 15px; border: 2px solid #eee; border-radius: 10px; outline: none; box-sizing: border-box; font-size: 18px; text-align: center; font-weight: bold; }
+    input:focus { border-color: #e18b1a; }
+    button { width: 100%; padding: 15px; background: #e18b1a; color: white; border: none; border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.3s; font-size: 16px; }
+    button:hover { background: #c67614; }
+    .footer { margin-top: 20px; font-size: 10px; color: #aaa; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <h2>Cek Struk Online</h2>
+  <p>Masukkan ID Struk Anda untuk mendownload PDF</p>
+  
+  <input type="number" id="idInput" placeholder="Contoh: 0004">
+  <button onClick="downloadStruk()">🔍 LIHAT & DOWNLOAD</button>
+  
+  <div class="footer">Powered by Struk Generator Pro</div>
+</div>
+
+<script>
+  const _supabase = supabase.createClient('https://xwxywhwylzpvqhjgetyr.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh3eHl3aHd5bHpwdnFoamdldHlyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUzNzczMjcsImV4cCI6MjA5MDk1MzMyN30.xPSgyrxDrO9tTP7Afmx22F-HpCG_eDGY-a_Tyz0VUzw');
+
+  async function downloadStruk() {
+    const id = document.getElementById("idInput").value;
+    if(!id) return alert("Masukkan ID dulu!");
+
+    const { data, error } = await _supabase
+      .from('laporan_struk')
+      .select('*')
+      .eq('id', parseInt(id))
+      .single();
+
+    if (error || !data) {
+      alert("Maaf, ID Struk tidak ditemukan.");
+    } else {
+      generatePDF(data.id.toString().padStart(4, '0'), data.nama_pelanggan, data.total_harga, data.no_hp);
+    }
+  }
+
+  function generatePDF(id, nama, harga, hp) {
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ unit: "mm", format: [80, 120] });
+    
+    doc.setFont("courier", "bold");
+    doc.text("STRUK BELANJA", 40, 10, { align: "center" });
+    doc.setFontSize(10);
+    doc.setFont("courier", "normal");
+    doc.text("--------------------------------", 40, 15, { align: "center" });
+    doc.text(`ID STRUK : #${id}`, 10, 22);
+    doc.text(`NAMA     : ${nama}`, 10, 28);
+    doc.text(`TOTAL    : Rp ${harga.toLocaleString('id-ID')}`, 10, 36);
+    doc.text("--------------------------------", 40, 44, { align: "center" });
+    doc.text("Terima Kasih", 40, 52, { align: "center" });
+    
+    doc.save(`Struk_Online_${id}.pdf`);
+  }
+</script>
+
+</body>
+</html>
